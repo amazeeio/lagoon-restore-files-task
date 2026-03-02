@@ -25,6 +25,7 @@ import (
 	"os"
 
 	"github.com/amazeeio/lagoon-restore-files-task/internal/task"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 )
 
@@ -79,8 +80,18 @@ func Execute() {
 		os.Exit(1)
 	}
 
-	// Generate k8s config from file, fall back to in-cluster config.
-	kConfig, err := clientcmd.BuildConfigFromFlags("", *kubeconfig)
+	var (
+		kConfig *rest.Config
+		err     error
+	)
+
+	if *kubeconfig != "" {
+		// Generate k8s config from file.
+		kConfig, err = clientcmd.BuildConfigFromFlags("", *kubeconfig)
+	} else {
+		// Fall back to in-cluster config.
+		kConfig, err = rest.InClusterConfig()
+	}
 	if err != nil {
 		log.Fatalf("Failed to load kubernetes config: %v", err)
 	}

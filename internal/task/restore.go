@@ -379,7 +379,7 @@ func (t *RestoreTask) UploadArchiveToLagoon(archive *os.File) error {
 		fmt.Sprintf("RestoreTask-%s", TaskVersion),
 		"0.x",
 		&token,
-		true)
+		false)
 	_, err = lagoon.UploadFilesForTask(context.TODO(), taskId, []string{archive.Name()}, lc)
 	if err != nil {
 		return fmt.Errorf("failed to upload restore to Lagoon task: %v", err)
